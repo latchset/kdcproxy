@@ -33,6 +33,9 @@ class ProxyRequest(object):
     def parse(cls, data):
         request, realm, _ = asn1mod.decode_proxymessage(data)
 
+        if len(request) < 4:
+            raise ParsingError("Invalid request length.")
+
         # Check the length of the whole request message.
         (length, ) = struct.unpack("!I", request[0:4])
         if length + 4 != len(request):
@@ -75,6 +78,9 @@ class KPASSWDProxyRequest(ProxyRequest):
 
     @classmethod
     def parse_request(cls, realm, request):
+        if len(request) < 10:
+            raise ParsingError("The KPASSWD request is truncated.")
+
         # Check the length count in the password change request, assuming it
         # actually is a password change request.  It should be the length of
         # the rest of the request, including itself.
