@@ -279,6 +279,11 @@ class KDCProxyCodecTests(unittest.TestCase):
         self.assertIsInstance(decoded, cls)
         return outer
 
+    def test_short_request(self):
+        for request in (b'', bytes(4), struct.pack('!I', 2) + bytes(2)):
+            with self.assertRaises(codec.ParsingError):
+                codec.decode(codec.encode(request))
+
     def test_asreq(self):
         outer = self.assert_decode(self.asreq1, codec.ASProxyRequest)
         self.assertEqual(str(outer), 'FREEIPA.LOCAL AS-REQ (169 bytes)')
