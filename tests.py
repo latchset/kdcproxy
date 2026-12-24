@@ -352,6 +352,23 @@ class KDCProxyConfigTests(unittest.TestCase):
         )
 
     @mock.patch('dns.resolver.query')
+    def test_dns_null_srv_skipped(self, m_query):
+        cfg = config.DNSResolver()
+        # Null SRV (target '.') alone: no servers.
+        m_query.side_effect = [[self.mksrv('0 0 0 .')], []]
+        self.assertEqual(tuple(cfg.lookup('KDCPROXY.TEST')), ())
+        # Null SRV mixed with a real record: only the real one.
+        m_query.side_effect = [
+            [self.mksrv('0 0 0 .'),
+             self.mksrv('10 100 88 k1.kdcproxy.test.')],
+            [],
+        ]
+        self.assertEqual(
+            tuple(cfg.lookup('KDCPROXY.TEST')),
+            ('kerberos://k1.kdcproxy.test:88',),
+        )
+
+    @mock.patch('dns.resolver.query')
     def test_dns_config(self, m_query):
         cfg = config.DNSResolver()
         tcp = [
