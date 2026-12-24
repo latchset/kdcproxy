@@ -218,6 +218,10 @@ class DNSResolver(IResolver):
 
         for entry in reply:
             host = str(entry.target).rstrip('.')
+            if not host:
+                # Null SRV record (target '.'): the service is
+                # decidedly not available (RFC 2782).
+                continue
             yield (host, entry.port)
 
     def lookup(self, realm, kpasswd=False):
