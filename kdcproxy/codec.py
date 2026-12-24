@@ -79,7 +79,7 @@ class KPASSWDProxyRequest(ProxyRequest):
     @classmethod
     def parse_request(cls, realm, request):
         if len(request) < 10:
-            raise ParsingError("The KPASSWD request appears to be truncated.")
+            raise ParsingError("The KPASSWD request is truncated.")
 
         # Check the length count in the password change request, assuming it
         # actually is a password change request.  It should be the length of
