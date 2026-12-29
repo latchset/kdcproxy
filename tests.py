@@ -496,6 +496,18 @@ class KDCProxyConfigTests(unittest.TestCase):
                 cfg.lookup("global")
 
     @mock.patch("dns.resolver.query")
+    def test_missing_or_reserved_realm_has_no_servers(self, m_query):
+        with mock.patch.object(config.KDCProxyConfig, "default_filenames", []):
+            resolver = config.MetaResolver()
+
+            # target-domain is optional, and "global" is reserved for
+            # the configuration section: neither may crash the lookup.
+            for realm in (None, "", "global"):
+                self.assertEqual(resolver.lookup(realm), ())
+                self.assertEqual(resolver.lookup(realm, kpasswd=True), ())
+            m_query.assert_not_called()
+
+    @mock.patch("dns.resolver.query")
     def test_dns_blocked_for_undeclared_realms(self, m_query):
         with mock.patch.object(config.KDCProxyConfig, "default_filenames", []):
             resolver = config.MetaResolver()

@@ -299,6 +299,12 @@ class MetaResolver(IResolver):
         ) and self.__config.param(realm, 'use_dns')
 
     def lookup(self, realm, kpasswd=False):
+        if not realm or realm == KDCProxyConfig.GLOBAL:
+            # target-domain is optional in MS-KKDCP, so a request may
+            # carry no realm at all, and "global" is reserved for the
+            # configuration section. Neither can name a remote KDC, so
+            # report no servers (503) instead of raising.
+            return ()
         servers = tuple(self.__unique(self.__config.lookup(realm, kpasswd)))
         if servers:
             return servers
